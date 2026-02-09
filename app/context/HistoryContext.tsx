@@ -10,8 +10,16 @@ export interface RecipeHistoryItem {
   timestamp: number;
 }
 
+export interface ActiveRecipe {
+  markdown: string;
+  ingredients: string[];
+  fallback: boolean;
+}
+
 interface HistoryContextType {
   history: RecipeHistoryItem[];
+  activeRecipe: ActiveRecipe | null;
+  setActiveRecipe: (recipe: ActiveRecipe | null) => void;
   addRecipe: (recipe: Omit<RecipeHistoryItem, 'id' | 'timestamp'>) => void;
   deleteRecipe: (id: string) => void;
   clearHistory: () => void;
@@ -21,6 +29,7 @@ const HistoryContext = createContext<HistoryContextType | undefined>(undefined);
 
 export function HistoryProvider({ children }: { children: ReactNode }) {
   const [history, setHistory] = useState<RecipeHistoryItem[]>([]);
+  const [activeRecipe, setActiveRecipe] = useState<ActiveRecipe | null>(null);
   const [mounted, setMounted] = useState(false);
 
   // Load from localStorage on mount
@@ -67,7 +76,14 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <HistoryContext.Provider value={{ history, addRecipe, deleteRecipe, clearHistory }}>
+    <HistoryContext.Provider value={{
+      history,
+      activeRecipe,
+      setActiveRecipe,
+      addRecipe,
+      deleteRecipe,
+      clearHistory
+    }}>
       {children}
     </HistoryContext.Provider>
   );

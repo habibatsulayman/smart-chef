@@ -7,6 +7,7 @@ interface RecipeResponseProps {
   markdown: string;
   fallback: boolean;
   isLoading: boolean;
+  ingredients?: string[];
 }
 
 type CodeRendererProps = {
@@ -19,6 +20,7 @@ export default function RecipeResponse({
   markdown,
   fallback,
   isLoading,
+  ingredients = [],
 }: RecipeResponseProps) {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(markdown);
@@ -94,16 +96,35 @@ export default function RecipeResponse({
         </div>
       )}
 
+      {/* Used Ingredients List */}
+      {ingredients.length > 0 && (
+        <div className="mb-6">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
+            Ingredients Used
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {ingredients.map((item, index) => (
+              <span
+                key={index}
+                className="px-2 py-1 bg-gray-100 text-gray-700 rounded-md text-xs font-medium dark:bg-zinc-700 dark:text-gray-200"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Markdown Content */}
       <div
-        className="prose dark:prose-invert prose-sm sm:prose-base max-w-none"
+        className="prose dark:prose-invert prose-sm sm:prose-base max-w-none border-t border-gray-100 pt-6 dark:border-zinc-700"
         aria-live="polite"
       >
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
             h1: ({ node, ...props }) => (
-              <h1 className="text-2xl font-bold text-yellow-green-600 dark:text-yellow-green-400 mb-4 mt-6" {...props} />
+              <h1 className="text-2xl font-bold text-yellow-green-600 dark:text-yellow-green-400 mb-4 mt-0" {...props} />
             ),
             h2: ({ node, ...props }) => (
               <h2 className="text-xl font-bold text-yellow-green-600 dark:text-yellow-green-400 mb-3 mt-5" {...props} />
@@ -124,11 +145,11 @@ export default function RecipeResponse({
               <p className="mb-4 text-gray-700 dark:text-gray-300 leading-relaxed" {...props} />
             ),
             code: ({ node, inline, ...props }: CodeRendererProps) => (
-            inline ? (
-            <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded" {...props} />
-             ) : (
-              <pre className="my-4 overflow-auto" {...props}><code>{String(props.children)}</code></pre>
-            )
+              inline ? (
+                <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded" {...props} />
+              ) : (
+                <pre className="my-4 overflow-auto" {...props}><code>{String(props.children)}</code></pre>
+              )
             ),
             pre: ({ node, ...props }) => (
               <pre className="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg overflow-x-auto mb-4" {...props} />
