@@ -49,7 +49,7 @@ async function callAnthropic(ingredientsString: string): Promise<string> {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-3-5-sonnet-20241022',
+        model: 'claude-3-5-sonnet-latest',
         max_tokens: 1024,
         system: SYSTEM_PROMPT,
         messages: [
@@ -92,14 +92,14 @@ async function callGemini(ingredientsString: string): Promise<string> {
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'gemini-3-pro-preview',
+          // no model field here, it's in the URL
           contents: [
             {
               parts: [

@@ -7,19 +7,16 @@ import RecipeForm from './recipe-form';
 import RecipeResponse from './recipe-response';
 
 export default function MainContent() {
-  const [markdown, setMarkdown] = useState('');
-  const [fallback, setFallback] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { model } = useModel();
-  const { addRecipe } = useHistory();
+  const { addRecipe, activeRecipe, setActiveRecipe } = useHistory();
   const responseRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = async (ingredients: string[]) => {
     setIsLoading(true);
     setError(null);
-    setMarkdown('');
-    setFallback(false);
+    setActiveRecipe(null);
 
     try {
       const response = await fetch('/api/generate', {
@@ -39,8 +36,14 @@ export default function MainContent() {
       }
 
       const data = await response.json();
-      setMarkdown(data.markdown);
-      setFallback(data.fallback || false);
+
+      const newActiveRecipe = {
+        markdown: data.markdown,
+        ingredients,
+        fallback: data.fallback || false,
+      };
+
+      setActiveRecipe(newActiveRecipe);
 
       // Save to history if successful (not fallback)
       if (!data.fallback) {
@@ -86,9 +89,10 @@ export default function MainContent() {
         {/* Response Column - 2/3 on desktop, full on mobile */}
         <div className="md:col-span-2" ref={responseRef}>
           <RecipeResponse
-            markdown={markdown}
-            fallback={fallback}
+            markdown={activeRecipe?.markdown || ''}
+            fallback={activeRecipe?.fallback || false}
             isLoading={isLoading}
+            ingredients={activeRecipe?.ingredients || []}
           />
         </div>
       </div>
