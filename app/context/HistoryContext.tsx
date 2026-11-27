@@ -1,12 +1,11 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 
 export interface RecipeHistoryItem {
   id: string;
   ingredients: string[];
   markdown: string;
-  model: 'claude' | 'gemini';
   timestamp: number;
 }
 
@@ -19,24 +18,32 @@ interface HistoryContextType {
 
 const HistoryContext = createContext<HistoryContextType | undefined>(undefined);
 
+function loadInitialHistory(): RecipeHistoryItem[] {
+  if (typeof window === 'undefined') return [];
+  const saved = localStorage.getItem('recipeHistory');
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is RecipeHistoryItem =>
+        item &&
+        typeof item === 'object' &&
+        typeof item.id === 'string' &&
+        Array.isArray(item.ingredients) &&
+        item.ingredients.every((ing: unknown) => typeof ing === 'string') &&
+        typeof item.markdown === 'string' &&
+        typeof item.timestamp === 'number'
+    );
+  } catch (error) {
+    console.error('Failed to parse recipe history:', error);
+    return [];
+  }
+}
+
 export function HistoryProvider({ children }: { children: ReactNode }) {
-  const [history, setHistory] = useState<RecipeHistoryItem[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const [history, setHistory] = useState<RecipeHistoryItem[]>(loadInitialHistory);
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('recipeHistory');
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (error) {
-        console.error('Failed to parse recipe history:', error);
-      }
-    }
-    setMounted(true);
-  }, []);
-
-  // Save to localStorage whenever history changes
   const addRecipe = (recipe: Omit<RecipeHistoryItem, 'id' | 'timestamp'>) => {
     const newRecipe: RecipeHistoryItem = {
       ...recipe,
@@ -44,24 +51,28 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
       timestamp: Date.now(),
     };
 
-    const updated = [newRecipe, ...history];
-    setHistory(updated);
-    if (mounted) {
-      localStorage.setItem('recipeHistory', JSON.stringify(updated));
-    }
+    setHistory((prev) => {
+      const updated = [newRecipe, ...prev];
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('recipeHistory', JSON.stringify(updated));
+      }
+      return updated;
+    });
   };
 
   const deleteRecipe = (id: string) => {
-    const updated = history.filter((item) => item.id !== id);
-    setHistory(updated);
-    if (mounted) {
-      localStorage.setItem('recipeHistory', JSON.stringify(updated));
-    }
+    setHistory((prev) => {
+      const updated = prev.filter((item) => item.id !== id);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('recipeHistory', JSON.stringify(updated));
+      }
+      return updated;
+    });
   };
 
   const clearHistory = () => {
     setHistory([]);
-    if (mounted) {
+    if (typeof window !== 'undefined') {
       localStorage.removeItem('recipeHistory');
     }
   };

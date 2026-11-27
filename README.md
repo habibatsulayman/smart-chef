@@ -1,16 +1,15 @@
 # Smart Chef
 
-Smart Chef is a Next.js app that suggests a single practical recipe based on the ingredients you have. It uses AI (Anthropic Claude or Google Gemini) to generate concise, well-structured recipes in Markdown and stores successful generations in a local history.
+Smart Chef is a Next.js app that suggests a single practical recipe based on the ingredients you have. It uses Google Gemini to generate concise, well-structured recipes in Markdown and stores successful generations in a local history.
 
 ## Features
 
 - Enter ingredients (comma or newline separated) and generate a recipe.
 - Submit with the `Enter` key (use `Shift+Enter` for a newline).
-- Choose model globally (Claude or Gemini) from the navbar. Selection persists in `localStorage`.
 - Recipe output is rendered as Markdown with clean typography and dark mode support.
 - Copy recipe to clipboard or download as Markdown.
-- History page to view, delete, or clear previously generated recipes (persisted in `localStorage`).
-- Fallback sample recipe when external APIs or API keys are unavailable.
+- Expandable History list to browse, search, copy, download, delete, or clear previously generated recipes (persisted in `localStorage`).
+- Fallback sample recipe when the API or API key is unavailable.
 
 ## Tech Stack
 
@@ -18,28 +17,29 @@ Smart Chef is a Next.js app that suggests a single practical recipe based on the
 - React 19 + TypeScript
 - Tailwind CSS v4
 - `react-markdown` + `remark-gfm` for Markdown rendering
-- Server route for Anthropic / Gemini integration
+- Server route for Google Gemini integration
 
 ## Important Files
 
-- `app/layout.tsx` — root layout and providers
+- `app/layout.tsx` — root layout, metadata, and providers
 - `app/globals.css` — Tailwind and theme variables
 - `app/page.tsx` — home page (renders main content)
 - `app/components/recipe-form.tsx` — ingredients textarea + submit
 - `app/components/recipe-response.tsx` — Markdown-rendered recipe UI
 - `app/components/main-content.tsx` — orchestrates form + response
-- `app/api/generate/route.ts` — server route that calls Anthropic or Gemini and returns Markdown
-- `app/context/ModelContext.tsx` — global model selection (persisted)
+- `app/api/generate/route.ts` — server route that calls Google Gemini and returns Markdown
 - `app/context/HistoryContext.tsx` — persisted history storage
-- `app/history/page.tsx` — history page
+- `app/history/page.tsx` — expandable recipe history page
 
 ## Environment Variables
 
-Create a `.env.local` file in the project root with your API keys (optional — the app has a fallback recipe if keys are missing):
+Create a `.env.local` file in the project root with your API key (optional — the app has a fallback recipe if the key is missing):
 
-```
-ANTHROPIC_API_KEY=sk-...your-anthropic-key...
+```env
 GEMINI_API_KEY=AIzaSy...your-gemini-key...
+# Optional overrides:
+# GEMINI_MODEL=gemini-3.5-flash-lite
+# NEXT_PUBLIC_SITE_URL=https://yourdomain.com
 ```
 
 Notes:
@@ -72,15 +72,13 @@ npm start
 
 ## Usage
 
-1. Pick a model from the navbar (Claude or Gemini). The preference is saved to `localStorage`.
-2. Enter ingredients in the textarea (comma or newline separated).
-3. Press `Enter` to submit (Shift+Enter inserts a newline). The textarea clears on successful submit.
-4. The generated recipe appears rendered as Markdown. Use Copy or Download buttons as needed.
-5. Successful (non-fallback) generations are saved to the History page.
+1. Enter ingredients in the textarea (comma or newline separated).
+2. Press `Enter` to submit (`Shift+Enter` inserts a newline). The textarea clears on submit.
+3. The generated recipe appears rendered as Markdown. Use Copy or Download buttons as needed.
+4. Successful (non-fallback) generations are saved to the History page, where you can tap any past recipe to expand it.
 
 ## Troubleshooting
 
-- If you always get the fallback recipe: check `.env.local` for valid keys and restart the server.
-- If your `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` contain extra whitespace around `=`, remove it.
+- If you always get the fallback recipe: check `.env.local` for a valid `GEMINI_API_KEY` and restart the server.
+- If your `GEMINI_API_KEY` contains extra whitespace around `=`, remove it.
 - Server logs (terminal) will show API error details when calls fail.
-

@@ -32,11 +32,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/favourites" className="text-gray-600 hover:text-yellow-green-600 dark:text-gray-400 dark:hover:text-yellow-green-400 transition-colors">
-                  Favourites
-                </Link>
-              </li>
-              <li>
                 <Link href="#" className="text-gray-600 hover:text-yellow-green-600 dark:text-gray-400 dark:hover:text-yellow-green-400 transition-colors">
                   About
                 </Link>

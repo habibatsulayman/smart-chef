@@ -1,8 +1,10 @@
 import HistoryClient from '../components/history-client';
 
-export const metadata = {
-  title: 'Recipe History - Smart Chef',
-  description: 'View your recipe history',
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Recipe History',
+  description: 'View, revisit and manage the recipes you have generated with Smart Chef.',
 };
 
 export default function HistoryPage() {
