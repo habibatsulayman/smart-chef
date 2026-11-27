@@ -6,21 +6,20 @@ import RecipeForm from './recipe-form';
 import RecipeResponse from './recipe-response';
 
 export default function MainContent() {
-  const [ingredients, setIngredients] = useState<string[]>([]);
-  const [submittedIngredients, setSubmittedIngredients] = useState<string[]>([]);
-  const [markdown, setMarkdown] = useState('');
-  const [fallback, setFallback] = useState(false);
+  const { addRecipe, activeRecipe, setActiveRecipe } = useHistory();
+  const [ingredients, setIngredients] = useState<string[]>(
+    () => activeRecipe?.ingredients ?? []
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { addRecipe } = useHistory();
   const responseRef = useRef<HTMLDivElement>(null);
+
+  const submittedIngredients = activeRecipe?.ingredients ?? [];
 
   const handleSubmit = async (listToSubmit: string[]) => {
     setIsLoading(true);
     setError(null);
-    setMarkdown('');
-    setFallback(false);
-    setSubmittedIngredients(listToSubmit);
+    setActiveRecipe(null);
 
     try {
       const response = await fetch('/api/generate', {
@@ -37,8 +36,11 @@ export default function MainContent() {
       }
 
       const data = await response.json();
-      setMarkdown(data.markdown);
-      setFallback(data.fallback || false);
+      setActiveRecipe({
+        markdown: data.markdown,
+        ingredients: listToSubmit,
+        fallback: data.fallback || false,
+      });
 
       if (!data.fallback) {
         addRecipe({
@@ -104,8 +106,8 @@ export default function MainContent() {
         {/* Right Column: Recipe Card (7/12) */}
         <div className="lg:col-span-7" ref={responseRef}>
           <RecipeResponse
-            markdown={markdown}
-            fallback={fallback}
+            markdown={activeRecipe?.markdown || ''}
+            fallback={activeRecipe?.fallback || false}
             isLoading={isLoading}
             submittedIngredients={submittedIngredients}
             onSelectSample={handleSelectSample}
